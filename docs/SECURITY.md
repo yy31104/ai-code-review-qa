@@ -2,7 +2,7 @@
 
 ## Scope
 
-`ai-code-review-qa` is an experimental AI-assisted code-review CLI. The project is maintained on `main` on a best-effort basis and does not provide a commercial support SLA.
+`ai-code-review-qa` reviews Python diffs with local rules and an optional model. The project is maintained on `main` on a best-effort basis and does not provide a commercial support SLA.
 
 ## Supported Versions
 

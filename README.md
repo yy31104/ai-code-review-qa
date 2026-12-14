@@ -3,11 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3572A5?style=flat-square&labelColor=25292E)
 [![CI](https://github.com/yy31104/ai-code-review-qa/actions/workflows/evals.yml/badge.svg?branch=main)](https://github.com/yy31104/ai-code-review-qa/actions/workflows/evals.yml?query=branch%3Amain)
 
-A Git diff marks edited lines as new, even when the risky code was already there.
-
-This CLI reviews small Python diffs from a working tree or a pair of commits. It applies named rules or an optional OpenAI reviewer, checks file and line references, and combines the result with the checkout's test output. The HTML report keeps proposed findings and grounding rejections together for a developer to inspect.
-
-Personal project. Built with AI assistance.
+A Python CLI for reviewing Git diffs. The default rules run locally. An optional model can propose comments, but each comment must [identify an added line and quote the matching code](backend/app/finding_grounding.py). The HTML report shows accepted findings, rejected suggestions and test results together.
 
 [Run locally](#run-locally) · [Docs](#docs)
 
