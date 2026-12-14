@@ -1,6 +1,6 @@
 # Architecture and trust boundaries
 
-This document explains what each part of the review pipeline owns, which guarantees are deterministic, and where human judgment is still required.
+The CLI can check whether a comment quotes a line the patch added. The developer decides whether the comment identifies a problem worth fixing.
 
 ## Scope
 
@@ -66,7 +66,7 @@ Every `LogicalLine` carries two views of its text for this reason: `code` is the
 
 Boundary: these rules are lexical. There is no import resolution, type information, or data flow. A match is a shape that is usually a defect. Nothing here establishes that a line is wrong.
 
-A 120-commit development corpus from three public Python projects informed attribution, evidence anchoring, and the removal of `new_function_without_test`. Its preliminary labels were model-assisted and still require human verification. `evals/real_diffs.py` owns the measurement loop, with labeling criteria in `evals/LABELING_GUIDE.md`.
+The [development corpus](../evals/README.md) contains 120 commits from three public Python projects. Examples informed attribution, evidence anchoring and the removal of `new_function_without_test`. The labels came from model-assisted triage without independent human validation. Because the examples shaped the rules, they are excluded from precision estimates. See the [measurement code](../evals/real_diffs.py) and [labeling criteria](../evals/LABELING_GUIDE.md).
 
 ### Review generation — `llm_reviewer.py`
 

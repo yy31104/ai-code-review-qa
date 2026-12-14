@@ -75,7 +75,7 @@ The tool never generates verdicts. A publishable precision number is worth exact
 
 ## What the repository verifies
 
-| Verified by tests or deterministic evals | Not verified yet |
+| Covered by automated checks | Outside the scope of these checks |
 | --- | --- |
 | Each rule fires on its own labeled case at the expected file and line | Semantic correctness of provider findings |
 | Each rule stays silent on its labeled near-miss control | Finding precision/recall on labeled **real** PR diffs |
@@ -200,17 +200,15 @@ Fork PRs are skipped by the mutation workflow. It uses `pull_request`, not `pull
 
 ## Known limitations
 
-- No precision number is reported yet. The development corpus has model-assisted preliminary labels that no person has verified, and it was used to change the rules, so it cannot supply a reported figure.
-- The only recall figure is static: on 438 scorable BugsInPy bugs the rules flag the buggy line in at most 3.2% of cases ([report](../evals/results/bugsinpy-static.md)), an upper bound rather than adjudicated detection.
-- Recall of the LLM path is unmeasured, and so is recall on ordinary pull requests: no sample of silently-reviewed commits has been checked for defects the rules missed.
-- Code moved between files still produces a false positive; attribution only sees one file's change blocks.
-- There is no frozen, labeled real-diff provider evaluation yet, so there is no evidence that the model path beats the rule path.
-- The eval diffs are synthetic and short. Real pull requests are longer, noisier, and will surface false positives these cases do not.
-- The rules cover Python only, and only ten patterns of it.
-- Provider raw output, token usage, latency, and cost are not persisted yet.
-- Test execution is host-level and unsafe for arbitrary untrusted repositories.
-- The project is not a GitHub App and does not mutate fork PRs.
-- Diff egress is limited to `MAX_DIFF_CHARS` (20000). Whole files are sent while they fit; anything left out is listed in `review_status_detail`, the status becomes `incomplete`, and the decision is forced to human review. Large changes are not yet reviewed in chunks.
-- Finding grounding validates file/line provenance, not semantic correctness.
-- Comparing rules against removed lines can also suppress a newly added instance of the same pattern within that change block.
-- Evidence matching collapses whitespace and accepts substring matches; it checks attribution rather than semantic correctness.
+### How to read the evaluation
+
+- The short synthetic diffs exercise ten Python rules and their controls. The 120 real development commits informed rule changes. Their model-assisted labels lack independent human validation, so the project excludes them from precision estimates.
+- On 438 scorable BugsInPy cases, the static rules flagged the buggy line in at most 3.2% of cases. The [report](../evals/results/bugsinpy-static.md) explains why that is an upper bound. A line match alone cannot establish that the finding identified the cause.
+- The evaluation does not estimate model recall or recall on ordinary pull requests. It includes neither an audit of missed defects in silent reviews nor a held-out provider comparison on labeled real diffs. The results cannot rank the model against the rules.
+
+### What the CLI checks
+
+- The diff check matches paths, lines and excerpts after normalizing whitespace. Substrings can match. A finding can quote the right code and still draw the wrong conclusion.
+- The rules compare added and removed lines within a change block. Moving code across files can cause a false positive. A repeated pattern in the same block can hide a new occurrence.
+- The [diff builder](../backend/app/llm_reviewer.py#L422) fits file patches into a 20,000-character budget. If the first patch exceeds the budget, it includes as many complete lines as fit. The report lists partial or omitted files in `review_status_detail` and marks the review `incomplete` for the developer. The CLI does not split the diff across calls.
+- The CLI does not persist raw provider responses, token counts, latency or cost. Tests run on the host. Use trusted checkouts only. GitHub integration uses workflows and leaves fork pull requests unchanged.
