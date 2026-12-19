@@ -1,9 +1,11 @@
-# Python diff review
+# AI Code Review CLI for Python
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3572A5?style=flat-square&labelColor=25292E)
 [![CI](https://github.com/yy31104/ai-code-review-qa/actions/workflows/evals.yml/badge.svg?branch=main)](https://github.com/yy31104/ai-code-review-qa/actions/workflows/evals.yml?query=branch%3Amain)
 
-A Python CLI for reviewing Git diffs. The default rules run locally. An optional model can propose comments, but each comment must [identify an added line and quote the matching code](backend/app/finding_grounding.py). The HTML report shows accepted findings, rejected suggestions and test results together.
+Review a Python change before opening a pull request. The CLI reads a Git diff, checks the changed code and runs the repository’s tests. Open the HTML report to see each finding alongside the affected code, rejected suggestions and test results.
+
+The default review runs locally without an API key. If you enable a model, the CLI [checks each suggested comment against the diff](backend/app/finding_grounding.py) and records why it rejected a suggestion.
 
 [Run locally](#run-locally) · [Docs](#docs)
 
@@ -75,8 +77,8 @@ GitHub writes use opt-in workflow gates. Report generation and comment payload c
 
 ## Limits
 
-- Rules cover Python patterns with lexical matching. Cross-file moves and same-block attribution can cause false positives or missed findings; grounding checks references, and a person judges correctness.
-- On 438 real BugsInPy bugs, the static rules flag the buggy line in at most 3.2% of cases ([report](evals/results/bugsinpy-static.md)); LLM review quality and real-diff precision remain unmeasured. Rule confidence values are heuristic; provider confidence is shown only when measured as agreement across samples (`AI_REVIEW_CONSISTENCY_SAMPLES`).
+- The rules match local Python patterns. They can miss changes across files or flag a moved line. A matching quotation verifies the location. Reviewers still need to assess the proposed fix.
+- In the [BugsInPy evaluation](evals/results/bugsinpy-static.md), the static rules flagged the faulty line in at most 3.2% of 438 bugs. This measures line coverage for the rule set. It gives no estimate of precision or model quality. Rule confidence is heuristic. With `AI_REVIEW_CONSISTENCY_SAMPLES`, provider confidence measures agreement across samples.
 - Run against trusted checkouts: the CLI executes their detected tests on the host. Provider mode sends filenames, a character-limited diff, and the enclosing functions or classes of changed lines (capped separately) to OpenAI; see [data handling](docs/DATA_HANDLING.md).
 
 ## Docs
